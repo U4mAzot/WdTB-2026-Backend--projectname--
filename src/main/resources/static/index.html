@@ -57,21 +57,27 @@
     <ul>
       <li><b>LAB 01:</b> Na tych zajęciach po cześći ustaliliśmy działanie naszej aplikacji, jej nazwy, nie zaczeliśmy jeszcze pracować nad kodem</li>
       <li><b>LAB 02:</b> pierwsze tabele projektu: event (wydarzenie z kategorią i miejscem), organizer (organizator) i reservation (rezerwacja ze statusem), z przykładowymi danymi</li>
+      <li><b>LAB 03:</b> powiązania wydarzeń z organizatorami i rezerwacjami, bilety przypisane do rezerwacji, tagi wydarzeń i wyszukiwanie rezerwacji według tytułu wydarzenia</li>
     </ul>
     <p class="muted">Na kolejnych laboratoriach dopisujcie tu kolejne punkty.</p>
   </section>
 
   <section class="card">
     <h2>1. Zajrzyjcie do bazy danych</h2>
-    <p>Aplikacja ma wbudowaną bazę H2. Na start jest w niej jedna tabela, <code>user_account</code>, z kontami z pliku <code>data.sql</code>.</p>
+    <p>Aplikacja ma wbudowaną bazę H2. Plik <code>data.sql</code> wypełnia ją przykładowymi kontami, organizatorami, wydarzeniami, rezerwacjami, biletami i tagami.</p>
     <table>
-      <tr><td>JDBC URL</td><td><code>jdbc:h2:file:./data/wdtb</code></td></tr>
+      <tr><td>JDBC URL</td><td><code>jdbc:h2:file:./data/wdtb;DATABASE_TO_LOWER=TRUE;AUTO_SERVER=TRUE</code></td></tr>
       <tr><td>Użytkownik</td><td><code>sa</code></td></tr>
       <tr><td>Hasło</td><td>(puste)</td></tr>
     </table>
     <a class="btn" href="/h2-console">Otwórz konsolę H2</a>
     <p class="muted" style="margin-top:12px">Spróbujcie zapytania:</p>
-    <pre>SELECT role, COUNT(*) FROM user_account GROUP BY role;</pre>
+    <pre>SELECT e.title, r.customer_name, r.seats, COUNT(t.id) AS tickets
+FROM event e
+JOIN reservation r ON r.event_id = e.id
+LEFT JOIN ticket t ON t.reservation_id = r.id
+GROUP BY e.title, r.id, r.customer_name, r.seats
+ORDER BY e.title, r.id;</pre>
   </section>
 
   <section class="card">
