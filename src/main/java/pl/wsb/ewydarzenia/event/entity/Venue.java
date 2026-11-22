@@ -1,34 +1,40 @@
 package pl.wsb.ewydarzenia.event.entity;
 
 import jakarta.persistence.Column;
-import jakarta.persistence.Embeddable;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 /**
- * Miejsce wydarzenia: klasa wbudowana, jej kolumny trafiają do tabeli {@code event}.
+ * Miejsce, w którym mogą odbywać się różne wydarzenia.
  */
-@Embeddable
+@Entity
+@Table(name = "venue")
 public class Venue {
 
-    @Column(name = "venue_name", nullable = false, length = 80)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "name", nullable = false, length = 80)
     private String name;
 
-    @Column(name = "street", length = 80)
-    private String street;
-
-    @Column(name = "city", nullable = false, length = 40)
-    private String city;
-
-    @Column(name = "postal_code", length = 6)
-    private String postalCode;
+    @Embedded
+    private VenueAddress address;
 
     protected Venue() {
     }
 
     public Venue(String name, String street, String city, String postalCode) {
         this.name = name;
-        this.street = street;
-        this.city = city;
-        this.postalCode = postalCode;
+        this.address = new VenueAddress(street, city, postalCode);
+    }
+
+    public Long getId() {
+        return id;
     }
 
     public String getName() {
@@ -36,14 +42,14 @@ public class Venue {
     }
 
     public String getStreet() {
-        return street;
+        return address.getStreet();
     }
 
     public String getCity() {
-        return city;
+        return address.getCity();
     }
 
     public String getPostalCode() {
-        return postalCode;
+        return address.getPostalCode();
     }
 }

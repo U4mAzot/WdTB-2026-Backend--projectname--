@@ -11,13 +11,6 @@ import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
-/**
- * Konto użytkownika: jedyna tabela, którą dostajecie gotową. Każdy projekt ma użytkowników.
- *
- * <p>Potraktujcie ją jako wzór mapowania. Wasze encje (klient, korepetytor, wolontariusz…)
- * mogą wskazywać na konto relacją {@code @ManyToOne} albo {@code @OneToOne}.
- * Na LAB 06 to konto posłuży do logowania.
- */
 @Entity
 @Table(name = "user_account")
 public class UserAccount {

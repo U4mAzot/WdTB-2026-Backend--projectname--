@@ -1,7 +1,6 @@
 package pl.wsb.ewydarzenia.event.entity;
 
 import jakarta.persistence.Column;
-import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -10,8 +9,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
@@ -21,14 +18,10 @@ import pl.wsb.ewydarzenia.reservation.entity.Reservation;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
-import java.util.Set;
 
 /**
- * Wydarzenie przypisane do organizatora.
+ * Wydarzenie publikowane przez organizatora w określonym miejscu.
  */
 @Entity
 @Table(name = "event")
@@ -54,21 +47,16 @@ public class Event {
     @Column(name = "ticket_price", nullable = false, precision = 10, scale = 2)
     private BigDecimal ticketPrice;
 
-    @Embedded
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "venue_id", nullable = false)
     private Venue venue;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "organizer_id", nullable = false)
     private Organizer organizer;
 
-    @OneToMany(mappedBy = "event", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "event")
     private List<Reservation> reservations = new ArrayList<>();
-
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(name = "event_event_tag",
-            joinColumns = @JoinColumn(name = "event_id", nullable = false),
-            inverseJoinColumns = @JoinColumn(name = "event_tag_id", nullable = false))
-    private Set<EventTag> tags = new HashSet<>();
 
     protected Event() {
     }
@@ -81,8 +69,7 @@ public class Event {
         this.capacity = capacity;
         this.ticketPrice = ticketPrice;
         this.venue = venue;
-        this.organizer = Objects.requireNonNull(organizer);
-        organizer.addEvent(this);
+        this.organizer = organizer;
     }
 
     public Long getId() {
@@ -118,28 +105,6 @@ public class Event {
     }
 
     public List<Reservation> getReservations() {
-        return Collections.unmodifiableList(reservations);
-    }
-
-    public void addReservation(Reservation reservation) {
-        Event reservedEvent = reservation.getEvent();
-        if (reservedEvent != this && (id == null || !id.equals(reservedEvent.getId()))) {
-            throw new IllegalArgumentException("Rezerwacja należy do innego wydarzenia");
-        }
-        if (!reservations.contains(reservation)) {
-            reservations.add(reservation);
-        }
-    }
-
-    public Set<EventTag> getTags() {
-        return Collections.unmodifiableSet(tags);
-    }
-
-    public void addTag(EventTag tag) {
-        tags.add(Objects.requireNonNull(tag));
-    }
-
-    public void removeTag(EventTag tag) {
-        tags.remove(tag);
+        return reservations;
     }
 }
